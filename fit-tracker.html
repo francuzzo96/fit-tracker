@@ -68,6 +68,7 @@ button:disabled{opacity:.4}
 .av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--tr);color:#fff;font-weight:700;overflow:hidden;flex:0 0 auto}.av img{width:100%;height:100%;object-fit:cover}
 .avbtn{background:none;padding:0;margin-left:8px;flex:0 0 auto;border-radius:50%}.avwrap{position:relative;display:inline-block;cursor:pointer;margin:0}.avcam{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;background:var(--ac);color:var(--acT);display:flex;align-items:center;justify-content:center;border:3px solid var(--card)}.avcam .ti{font-size:16px}
 .lnk{background:none;border:0;padding:0;color:var(--mut);font:inherit;font-size:14px;text-decoration:underline}
+.coach{display:flex;gap:6px;margin:8px 0 4px}.coach span{flex:1;background:var(--card2);border-radius:12px;padding:8px 6px;text-align:center;font-size:12px;color:var(--mut)}.coach b{display:block;font-size:15px;color:var(--ink)}
 .chip{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:14px;background:var(--card);font-size:13px;font-weight:500;white-space:nowrap}
 .rings{display:flex;justify-content:center;margin:8px 0 4px;cursor:pointer}.rg{animation:fill 1s ease both}@keyframes fill{from{stroke-dashoffset:var(--c)}}
 .legend{display:flex;justify-content:center;gap:16px;font-size:13px;color:var(--mut);margin-bottom:16px}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
@@ -256,7 +257,13 @@ function rotEv(d){if(S.cal&&S.cal.url)return[];const out=[],t=shiftOn(d),y=shift
  if(y&&y.s&&y.e&&y.e<=y.s)out.push({id:"r0"+d,d,s:"00:00",e:y.e,n:y.n+" (fine)",rot:1,sleep:1});
  if(t)out.push({id:"r1"+d,d,s:t.s,e:t.s&&t.e?(t.e<=t.s?"23:59":t.e):"",n:t.n,rot:1,k:t.k,fix:t.fix});return out}
 const evOn=d=>S.ev.filter(x=>x.d==d).concat(rotEv(d)).sort((a,b)=>a.s<b.s?-1:1);
-const exOn=d=>S.ex.filter(e=>(e.days||[]).includes(wd(d)));
+/* Scheda a giorni in sequenza (come CoachPlus): S.prog={name,cardio,days:[{id,name,ex:[id esercizi]}]}.
+   Il prossimo giorno è quello dopo l'ultimo allenato (ricavato dallo storico delle serie); oggi vale il giorno già iniziato. */
+function progOn(){return !!(S.prog&&(S.prog.days||[]).length)}
+function progEx(i){return ((S.prog.days[i]||{}).ex||[]).map(id=>S.ex.find(e=>e.id==id)).filter(Boolean)}
+function progLast(before){let best=null,bd="";S.prog.days.forEach((D,i)=>{progEx(i).forEach(e=>e.sets.forEach(s=>{if(s.d<before&&(s.d>bd||(s.d==bd&&i!=best))){if(s.d>bd){bd=s.d;best=i}}}))});return best}
+function progIdx(){const t=day(),di=S.prog.days.findIndex((D,i)=>progEx(i).some(e=>e.sets.some(s=>s.d==t)));if(di>=0)return di;const l=progLast(t);return l==null?0:(l+1)%S.prog.days.length}
+function exOn(d){return progOn()?(d==day()?progEx(progIdx()):[]):S.ex.filter(e=>(e.days||[]).includes(wd(d)))}
 function freeSlot(d){const E=evOn(d).filter(x=>x.s&&x.e).map(x=>[mi(x.s),x.sleep?Math.min(1439,mi(x.e)+480):mi(x.e)]);/* dopo la notte: 8 ore per dormire; la giornata utile parte dalle 9 */let cur=540;const gaps=[];
  E.concat([[1320,1320]]).forEach(b=>{if(b[0]-cur>=75)gaps.push([cur,b[0]]);cur=Math.max(cur,b[1])});
  const ev=x=>x[1]-Math.max(x[0],1020)>=75;const g=gaps.find(ev)||gaps.sort((a,b)=>b[1]-b[0]-(a[1]-a[0]))[0];if(!g)return null;
@@ -380,29 +387,37 @@ function vOggi(){const t=day(),R=rings(t),sh=dayShift(t),sl=freeSlot(t),rd=readi
 function addW(m){const t=day();S.water[t]=Math.max(0,(S.water[t]||0)+m);save();render()}
 
 /* Palestra */
-function vGym(){const t=day();
- return `<h1>Palestra</h1><p class="sub">Scegli il giorno, aggiungi gli esercizi e registra ogni serie.</p>
- ${S.ex.length?`<button class="cta" onclick="woStart()"><div><small>Un esercizio alla volta, con timer</small><b>${WO?"Riprendi l'allenamento":"Inizia allenamento"}</b></div><span><i class="ti ti-player-play"></i></span></button>`:""}${musCard()}
- <div class="row" style="flex-wrap:nowrap;overflow-x:auto;margin-bottom:12px">${DN.concat(["Tutti"]).map((x,i)=>`<button class="${gd==i?"":"g"}" style="flex:0 0 auto;min-width:0" onclick="gd=${i};render()">${x}</button>`).join("")}</div>
- <div class="card"><div class="row"><input id="exn" placeholder="Nome esercizio (es. Panca piana)"><button onclick="addEx()" style="flex:0">Aggiungi</button></div></div>
- ${S.ex.filter(e=>gd==7||(e.days||[]).includes(gd)).map(e=>{const td=e.sets.filter(s=>s.d==t);
+let pgd=null;const fmtRest=s=>s>=60&&s%60==0?(s/60)+" min":s+" s";
+function vGym(){const t=day(),P=progOn(),ni=P?progIdx():null;if(P&&(pgd==null||pgd>=S.prog.days.length))pgd=ni;
+ const list=P?(pgd==-1?S.ex:progEx(pgd)):S.ex.filter(e=>gd==7||(e.days||[]).includes(gd)),D=P&&pgd>=0?S.prog.days[pgd]:null;
+ return `<h1>Palestra</h1><p class="sub">${P?`Scheda ${esc(S.prog.name||"")}: ${S.prog.days.length} giorni in sequenza. Oggi tocca a <b>${esc(S.prog.days[ni].name)}</b>.`:"Scegli il giorno, aggiungi gli esercizi e registra ogni serie."}</p>
+ ${S.ex.length?`<button class="cta" onclick="woStart(${P?pgd>=0?pgd:ni:"null"})"><div><small>${P?`Giorno ${(pgd>=0?pgd:ni)+1} · ${progEx(pgd>=0?pgd:ni).length} esercizi`:"Un esercizio alla volta, con timer"}</small><b>${WO?"Riprendi l'allenamento":P?"Inizia "+esc(S.prog.days[pgd>=0?pgd:ni].name):"Inizia allenamento"}</b></div><span><i class="ti ti-player-play"></i></span></button>`:""}
+ ${P?`<div class="wochips">${S.prog.days.map((x,i)=>`<button class="${pgd==i?"":"g"}" onclick="pgd=${i};render()">${i==ni?'<i class="ti ti-arrow-right"></i>':""}${i+1} · ${esc(x.name)}</button>`).join("")}<button class="${pgd==-1?"":"g"}" onclick="pgd=-1;render()">Tutti</button></div>
+  ${S.prog.cardio?`<div class="tip" style="margin-bottom:12px"><i class="ti ti-heartbeat"></i> <b>Cardio:</b> ${esc(S.prog.cardio)}</div>`:""}`
+ :`<div class="row" style="flex-wrap:nowrap;overflow-x:auto;margin-bottom:12px">${DN.concat(["Tutti"]).map((x,i)=>`<button class="${gd==i?"":"g"}" style="flex:0 0 auto;min-width:0" onclick="gd=${i};render()">${x}</button>`).join("")}</div>`}
+ ${musCard()}
+ <div class="card"><div class="row"><input id="exn" placeholder="${D?"Aggiungi a "+esc(D.name):"Nome esercizio (es. Panca piana)"}"><button onclick="addEx()" style="flex:0">Aggiungi</button></div></div>
+ ${list.map(e=>{const td=e.sets.filter(s=>s.d==t);
   const prev=e.sets.filter(s=>s.d<t);const pd=prev.length?prev[prev.length-1].d:null;
   const ps=pd?prev.filter(s=>s.d==pd):[];const nx=nextLoad(e),last=!td.length&&nx?{...(e.sets[e.sets.length-1]||{}),kg:nx.kg,r:nx.r}:e.sets[e.sets.length-1]||{};
   return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(e.name)}</h3><button class="x" onclick="delEx('${e.id}')">Elimina</button></div>
-  <div class="row" style="gap:4px;margin:6px 0">${DN.map((x,i)=>`<button class="${(e.days||[]).includes(i)?"":"g"}" style="padding:4px 0;font-size:12px;min-width:0" onclick="togD('${e.id}',${i})">${x}</button>`).join("")}</div>
+  ${e.tgt?`<div class="coach"><span><b>${e.nset||"–"}</b> serie</span><span><b>${esc(e.tgt)}</b> rip.</span><span><b>${fmtRest(e.rest||90)}</b> rec.</span></div>${e.cnote?`<div class="mut" style="margin:6px 0"><i class="ti ti-message-circle"></i> ${esc(e.cnote)}</div>`:""}`
+   :progOn()?"":`<div class="row" style="gap:4px;margin:6px 0">${DN.map((x,i)=>`<button class="${(e.days||[]).includes(i)?"":"g"}" style="padding:4px 0;font-size:12px;min-width:0" onclick="togD('${e.id}',${i})">${x}</button>`).join("")}</div>`}
   ${ps.length?`<div class="mut">Ultima volta (${fd(pd)}): ${ps.map(s=>s.kg+"×"+s.r).join(", ")}</div>`:'<div class="mut">Prima volta: nessuno storico.</div>'}
   ${nx&&!td.length?`<div class="tip"><i class="ti ti-target-arrow"></i> Oggi: <b>${nx.kg?fmtKg(nx.kg)+" kg × ":""}${nx.r}</b> <span class="mut">${nx.why}</span></div>`:""}${progBox(e)}
-  <div class="row" style="margin-top:8px"><div><label>Carico (kg)</label><input id="k${e.id}" type="number" step="0.5" inputmode="decimal" value="${last.kg||""}"></div><div><label>Ripetizioni</label><input id="r${e.id}" type="number" inputmode="numeric" value="${last.r||""}"></div><div><label>Riposo (s)</label><input id="s${e.id}" type="number" inputmode="numeric" value="${last.rest||90}"></div></div>
+  <div class="row" style="margin-top:8px"><div><label>Carico (kg)</label><input id="k${e.id}" type="number" step="0.5" inputmode="decimal" value="${last.kg||""}"></div><div><label>Ripetizioni</label><input id="r${e.id}" type="number" inputmode="numeric" value="${last.r||""}"></div><div><label>Riposo (s)</label><input id="s${e.id}" type="number" inputmode="numeric" value="${e.rest||last.rest||S.p.rest||90}"></div></div>
   <button style="width:100%;margin-top:8px" onclick="addSet('${e.id}')">Registra serie e avvia riposo</button>
   ${td.map((s,i)=>`<div class="item"><span>Serie ${i+1}: <b>${s.kg} kg × ${s.r}</b>${s.rpe?` <i class="ti ti-${RPE[s.rpe-1][1]}" title="${RPE[s.rpe-1][0]}" style="color:var(--mut)"></i>`:""}</span><span class="mut">riposo ${s.rest}s <button class="x" onclick="delSet('${e.id}','${s.id}')">✕</button></span></div>`).join("")}</div>`}).join("")||'<p class="mut">Nessun esercizio ancora. Inizia dal campo qui sopra.</p>'}`}
-function addEx(){const x=v("exn");if(!x)return;S.ex.push({id:uid(),name:x,sets:[],days:gd<7?[gd]:[]});save();render()}
-function delEx(id){if(confirm("Eliminare l’esercizio e il suo storico?")){S.ex=S.ex.filter(e=>e.id!=id);save();render()}}
+function addEx(){const x=v("exn");if(!x)return;const id=uid();S.ex.push({id,name:x,sets:[],days:!progOn()&&gd<7?[gd]:[]});if(progOn()&&pgd>=0)S.prog.days[pgd].ex.push(id);save();render()}
+function delEx(id){if(confirm("Eliminare l’esercizio e il suo storico?")){S.ex=S.ex.filter(e=>e.id!=id);if(S.prog)S.prog.days.forEach(D=>D.ex=D.ex.filter(x=>x!=id));save();render()}}
 function addSet(id){const kg=n("k"+id),r=n("r"+id),rest=n("s"+id);if(!r)return;const e=S.ex.find(e=>e.id==id),pb=e.sets.length?Math.max(...e.sets.map(e1)):0;
  e.sets.push({id:uid(),d:day(),kg,r,rest});save();render();if(rest>0)startT(rest);if(pb&&kg&&e1({kg,r})>pb+0.01)toast(`🏆 Nuovo record su ${e.name}!`)}
 /* Progressione: massimale stimato (formula di Epley), record e carico consigliato (doppia progressione 8–12 ripetizioni) */
 const e1=s=>(+s.kg||0)*(1+(+s.r||0)/30),fmtKg=x=>String(Math.round(x*10)/10).replace(".",",");
 function exHist(e){const D={};e.sets.forEach(s=>(D[s.d]=D[s.d]||[]).push(s));return Object.keys(D).sort().map(d=>({d,sets:D[d],best:Math.max(...D[d].map(e1)),top:Math.max(...D[d].map(s=>+s.kg||0))}))}
-function nextLoad(e){const H=exHist(e).filter(h=>h.d<day());if(!H.length)return null;const L=H[H.length-1],w=L.top,W=L.sets.filter(s=>(+s.kg||0)==w),mr=Math.min(...W.map(s=>+s.r||0));
+function nextLoad(e){const H=exHist(e).filter(h=>h.d<day());
+ if(e.tgt){const r=+((e.tgt.replace(/^\s*\d+\s*[xX×]\s*/,"").match(/\d+/)||[])[0])||0,L=H[H.length-1];return {kg:L?L.top:0,r,why:"Schema del coach: "+e.tgt+(L?"":" · primo carico a sensazione")}}
+ if(!H.length)return null;const L=H[H.length-1],w=L.top,W=L.sets.filter(s=>(+s.kg||0)==w),mr=Math.min(...W.map(s=>+s.r||0));
  if(!w)return {kg:0,r:mr+1,why:"Una ripetizione in più per serie."};const st=w>=40?2.5:w>=10?1:0.5;
  if(mr>=12)return {kg:w+st,r:8,why:`Hai chiuso tutte le serie a ${mr}+: sali di carico.`};
  return {kg:w,r:Math.max(1,Math.min(12,mr+1)),why:`Stesso carico, una ripetizione in più; a 12 in tutte le serie si sale a ${fmtKg(w+st)} kg.`}}
@@ -892,7 +907,7 @@ function plates(kg,bar){bar=bar||S.bar||20;if(!kg||kg<bar)return kg?"Sotto il bi
  for(const p of [25,20,15,10,5,2.5,1.25]){while(side>=p-1e-9){out.push(p);side-=p}}return `Per lato: ${out.length?out.map(p=>String(p).replace(".",",")).join(" + "):"niente"}${side>0.01?` (+${fmtKg(side)} da arrotondare)`:""} · bilanciere ${fmtKg(bar)}`}
 function woSave(){if(WO)localStorage.setItem(KWO,JSON.stringify(WO));else localStorage.removeItem(KWO)}
 async function woWake(){try{if("wakeLock" in navigator&&!woLock){woLock=await navigator.wakeLock.request("screen");woLock.addEventListener("release",()=>woLock=null)}}catch(e){}}
-function woStart(){const t=day();let ids=exOn(t).map(e=>e.id);if(!ids.length)ids=S.ex.map(e=>e.id);
+function woStart(pi){const t=day();if(pi==null&&progOn())pi=progIdx();let ids=pi!=null&&progOn()?progEx(pi).map(e=>e.id):exOn(t).map(e=>e.id);if(!ids.length)ids=S.ex.map(e=>e.id);
  if(!ids.length){alert("Aggiungi prima almeno un esercizio nella scheda Palestra.");gd=7;go("gym");return}
  const first=ids.findIndex(id=>!S.ex.find(e=>e.id==id).sets.some(s=>s.d==t));
  WO=WO&&WO.d==t?WO:{d:t,start:Date.now(),ids,i:Math.max(0,first),pr:[],rest:null,rpe:2,kg:null,r:null};woSave();woOpen()}

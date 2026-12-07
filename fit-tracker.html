@@ -86,6 +86,18 @@ button:disabled{opacity:.4}
 .sess{display:flex;align-items:center;gap:10px;margin:12px 0 8px;padding:10px 12px;border-radius:14px;background:var(--card2)}.sess>.ti{font-size:22px;color:var(--mut)}.sess b{display:block;font-size:14px}.sess small{font-size:12px;color:var(--mut)}
 .stab{width:100%;border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidden;font-size:15px;text-align:center}.stab th{background:var(--tr);color:#fff;font-size:12px;font-weight:600;padding:9px 4px}.stab td{padding:10px 4px;font-weight:600;border-top:1px solid var(--line)}.stab td:first-child{background:color-mix(in srgb,var(--tr) 12%,transparent);color:var(--tr);width:52px}
 .exmore{width:100%;margin-top:10px;color:var(--tr);border-color:color-mix(in srgb,var(--tr) 50%,transparent)}
+.ptog{width:100%;justify-content:flex-start;text-align:left;font-size:14px;margin-bottom:8px}.ptog.on{background:color-mix(in srgb,var(--tr) 14%,transparent);color:var(--tr);border-color:color-mix(in srgb,var(--tr) 40%,transparent)}
+.pml{border-top:1px solid var(--line)}.pmh{display:flex;align-items:center;gap:10px;width:100%;background:none;color:var(--ink);padding:13px 2px;border-radius:0;text-align:left}.pmh:active{transform:none}.pmh b{flex:1;font-size:16px}.pmh .ti{color:var(--mut);margin:0}.pml.done .pmh .ti{color:var(--kc);font-size:22px}.pml.done .pmh b{color:var(--mut)}
+.pmt{font-size:13px;font-weight:700;color:var(--kc);min-width:42px;font-variant-numeric:tabular-nums}.pmb{padding:0 0 14px}
+.pc{margin-top:10px}.pch{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}.pch .lnk{text-transform:none;letter-spacing:0;font-size:13px;color:var(--kc);font-weight:600;text-decoration:none}
+.pop{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card2);color:var(--ink);border:1px solid var(--line);font-weight:500;font-size:14px;padding:10px 12px;margin-top:5px}.pop span{flex:1}.pop small{color:var(--mut);white-space:nowrap;font-size:12px}.pop.on{border-color:var(--kc);background:color-mix(in srgb,var(--kc) 12%,transparent)}.pop:active{transform:none}
+.pnote{margin-top:10px;font-size:14px}.pnote summary{cursor:pointer;color:var(--kc);font-weight:600;font-size:14px}.pnote p{margin:8px 0;color:var(--ink)}.pnote p b{font-weight:650}
+.shtot{display:flex;gap:12px}.shtot>div{flex:1}.shtot small{display:block;font-size:12px;color:var(--mut)}.shtot b{font:700 28px var(--f);letter-spacing:-.02em}
+.shl{padding-bottom:6px}.sh{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.shl h2+.sh{border-top:0}
+.shc{flex:0 0 28px;width:28px;height:28px;padding:0;border-radius:50%;background:none;border:2px solid var(--line);color:#fff;display:flex;align-items:center;justify-content:center}.shc .ti{margin:0;font-size:16px}.sh.got .shc{background:var(--kc);border-color:var(--kc)}
+.shm{flex:1;min-width:0;background:none;color:var(--ink);padding:0;text-align:left;font-weight:400;display:flex;flex-direction:column}.shm:active{transform:none}.shm b{font-size:15px;font-weight:600}.shm small{font-size:13px;color:var(--mut)}.shm small .ti{font-size:14px;margin:0}
+.sh.got .shm b{text-decoration:line-through;color:var(--mut)}
+.shp{flex:0 0 auto;background:none;color:var(--ink);padding:6px 0 6px 6px;font-weight:650;font-size:15px}.shp.no{color:var(--kc);font-weight:600;font-size:14px}
 .chip{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:14px;background:var(--card);font-size:13px;font-weight:500;white-space:nowrap}
 .rings{display:flex;justify-content:center;margin:8px 0 4px;cursor:pointer}.rg{animation:fill 1s ease both}@keyframes fill{from{stroke-dashoffset:var(--c)}}
 .legend{display:flex;justify-content:center;gap:16px;font-size:13px;color:var(--mut);margin-bottom:16px}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
@@ -533,7 +545,7 @@ function parsePlan(t){const days={};let dk="tutti",mk=null;
   if(mk){(days[dk]=days[dk]||{})[mk]=days[dk][mk]||[];days[dk][mk].push(l.replace(/^[-•*·o▪●]\s*/,""))}});return days}
 function planToday(){const P=S.plan;if(!P)return null;const w=String(wd(day()));return P.days[w]||P.days.tutti||null}
 let planEdit=0;
-function planCardD(){const P=S.plan;
+function planCardD(){const P=S.plan;if(P&&P.x&&!planEdit)return planX();
  if(!P||planEdit)return `<div class="card"><h2>Dieta della nutrizionista</h2>${P?`<label for="plt">Testo letto: correggilo se serve (un pasto per riga, poi gli alimenti)</label><textarea id="plt" rows="10">${esc(P.text)}</textarea><div class="row" style="margin-top:8px"><button onclick="planSaveText()">Salva</button><button class="g" onclick="planEdit=0;render()">Annulla</button></div>`
   :`<p class="mut" style="margin-top:0">Carica la foto o il PDF della dieta: la leggo e ti mostro ogni giorno cosa mangiare a colazione, pranzo e cena.</p><label class="ibf" style="color:var(--acT);background:var(--ac);border:0"><i class="ti ti-file-upload"></i>Carica foto o PDF<input type="file" accept="application/pdf,image/*" multiple hidden onchange="planLoad(this)"></label><p id="plst" class="mut" role="status" style="margin:8px 0 0"></p>`}</div>`;
  const T=planToday(),meals=T?PASTI.map(p=>p[0]).filter(k=>T[k]&&T[k].length):[];
@@ -546,6 +558,94 @@ async function planLoad(el){const fs=[...el.files];if(!fs.length)return;const o=
   const files=await storeFiles(fs);S.plan={d:day(),files,text:t.trim(),days:parsePlan(t)};planEdit=Object.keys(S.plan.days).length?0:1;save();render();toast(planEdit?"Non ho trovato i pasti: controlla il testo":"Dieta caricata")}
  catch(e){st("Non riesco a leggere il file: "+(e.message||e))}}
 function planSaveText(){S.plan.text=$("plt").value;S.plan.days=parsePlan(S.plan.text);planEdit=0;save();render()}
+/* Piano strutturato (S.plan.x, importato da copia): gruppi di giorni → pasti con orario → portate con alternative {n,i:"chiave:grammi+…",k,p,c,f}.
+   Le scelte stanno in S.plan.pref["gruppo|pasto|portata"] (-1 = niente) e valgono anche per la lista della spesa. S.plan.sw[data]=1 scambia i pasti se ti alleni al mattino. */
+const PX=()=>S.plan&&S.plan.x,PMEAL={colazione:"colazione",spuntino:"spuntino",pranzo:"pranzo",merenda:"spuntino",cena:"cena"},PSW={pranzo:"cena",cena:"pranzo",spuntino:"merenda",merenda:"spuntino"};
+const pGi=d=>PX().grp.findIndex(G=>G.days.includes(wd(d))),pIng=o=>String(o.i||"").split("+").map(s=>{const a=s.split(":");return [a[0],+a[1]||0]});
+function pPick(gi,mk,ci){const M=PX().grp[gi].meals.find(x=>x.k==mk),v=(S.plan.pref||{})[gi+"|"+mk+"|"+ci];return v==null?(M.c[ci].opt?-1:0):v}
+function pSet(gi,mk,ci,oi){S.plan.pref=S.plan.pref||{};S.plan.pref[gi+"|"+mk+"|"+ci]=oi;delete pExp[gi+"|"+mk+"|"+ci];save();render()}
+function pSel(gi,mk){const M=PX().grp[gi].meals.find(x=>x.k==mk);return M.c.map((C,ci)=>{const oi=pPick(gi,mk,ci);return oi<0?null:C.o[oi]}).filter(Boolean)}
+let pOpen=null,pExp={};
+function planX(){const x=PX(),t=day(),gi=pGi(t);if(gi<0)return"";const G=x.grp[gi],sw=(S.plan.sw||{})[t];
+ const ate=k=>S.food.some(f=>f.d==t&&f.pl==k),now=new Date().toTimeString().slice(0,5);
+ const rows=G.meals.map(M=>({t:M.t,k:sw&&PSW[M.k]?PSW[M.k]:M.k}));
+ if(pOpen==null){const nx=rows.find(r=>!ate(r.k)&&r.t>=now)||rows.find(r=>!ate(r.k));pOpen=nx?nx.k:""}
+ const kcal=rows.reduce((a,r)=>a+pSel(gi,r.k).reduce((b,o)=>b+o.k,0),0);
+ return `<div class="card"><div class="row" style="flex-wrap:nowrap"><h2 style="flex:1;margin:0">Piano della nutrizionista</h2><span class="pill">${esc(G.lab)}</span></div>
+ <p class="mut" style="margin:4px 0 10px">Circa ${it(kcal)} kcal oggi con le tue scelte. Tocca un pasto per vedere o cambiare le portate.</p>
+ <button class="g ptog${sw?" on":""}" onclick="S.plan.sw=S.plan.sw||{};S.plan.sw['${t}']?delete S.plan.sw['${t}']:S.plan.sw['${t}']=1;pOpen=null;save();render()"><i class="ti ti-${sw?"check":"sunrise"}"></i>Oggi mi alleno al mattino${sw?": pasti scambiati":""}</button>
+ ${rows.map(r=>{const M=G.meals.find(m=>m.k==r.k),sel=pSel(gi,r.k),k=sel.reduce((a,o)=>a+o.k,0),op=pOpen==r.k,done=ate(r.k);
+  return `<div class="pml${op?" op":""}${done?" done":""}"><button class="pmh" onclick="pOpen=pOpen=='${r.k}'?'':'${r.k}';render()"><span class="pmt">${r.t}</span><b>${r.k[0].toUpperCase()+r.k.slice(1)}</b><span class="mut">${it(k)} kcal</span><i class="ti ti-${done?"circle-check":"chevron-"+(op?"up":"down")}"></i></button>
+  ${op?`<div class="pmb">${M.c.map((C,ci)=>{const oi=pPick(gi,r.k,ci),key=gi+"|"+r.k+"|"+ci,ex=pExp[key],O=C.o.map((o,i)=>[o,i]).concat(C.opt?[[{n:"Niente",k:0},-1]]:[]);
+    const opt=([o,i])=>`<button class="pop${i==oi?" on":""}" onclick="pSet(${gi},'${r.k}',${ci},${i})"><span>${esc(o.n)}</span><small>${o.k?it(o.k)+" kcal":""}</small></button>`;
+    return `<div class="pc"><div class="pch">${esc(C.h||"Portata")}${C.o.length>1||C.opt?`<button class="lnk" onclick="pExp['${key}']=!pExp['${key}'];render()">${ex?"Chiudi":"Cambia ("+(O.length-1)+")"}</button>`:""}</div>${ex?O.map(opt).join(""):opt(O.find(a=>a[1]==oi)||O[0])}</div>`}).join("")}
+   ${M.note?`<details class="pnote"><summary>Note ed esempi</summary><p>${esc(M.note).replace(/\n/g,"<br>")}</p></details>`:""}
+   ${done?`<button class="g" style="width:100%;margin-top:10px" onclick="planUnEat('${r.k}')">Annulla «mangiato»</button>`:`<button style="width:100%;margin-top:10px;background:var(--kc);color:#fff" onclick="planEatX(${gi},'${r.k}')"><i class="ti ti-check"></i>Mangiato · ${it(k)} kcal</button>`}</div>`:""}</div>`}).join("")}
+ <button class="g" style="width:100%;margin-top:12px" onclick="go('spesa')"><i class="ti ti-shopping-cart"></i>Lista della spesa</button>
+ ${x.ric&&x.ric.length?`<details class="pnote"><summary>Ricette (${x.ric.length})</summary>${x.ric.map(r=>`<p><b>${esc(r[0])}</b><br>${esc(r[1])}</p>`).join("")}</details>`:""}
+ ${x.rec&&x.rec.length?`<details class="pnote"><summary>Consigli della nutrizionista</summary>${x.rec.map(r=>`<p><b>${esc(r[0])}</b><br>${esc(r[1])}</p>`).join("")}</details>`:""}</div>`}
+function planEatX(gi,mk){const t=day();pSel(gi,mk).forEach(o=>{if(o.k||o.p)S.food.push({id:uid(),d:t,n:o.n,k:o.k,pr:o.p,c:o.c,f:o.f,m:PMEAL[mk]||mealNow(),pl:mk})});pOpen=null;save();render();toast("Segnato: "+mk)}
+function planUnEat(mk){const t=day();S.food=S.food.filter(f=>!(f.d==t&&f.pl==mk));pOpen=mk;save();render()}
+
+/* Lista della spesa dal piano: quantità per 1-4 settimane con le scelte di S.plan.pref. S.shop={w,it:{chiave:{pr,pk,bc}},got:{chiave:1},ex:[{id,n,pr,got}]}.
+   pr = prezzo della confezione da pk grammi; senza pk è il prezzo al kg. Il codice a barre va a Open Food Facts e Open Prices (ricevono solo il codice). */
+const SCAT=[["frv","Frutta e verdura","apple"],["car","Carne e pesce","fish"],["lat","Latticini e uova","egg"],["pan","Pane, pasta e cereali","bread"],["dis","Dispensa","bottle"],["int","Integratori","pill"]];
+const shop=()=>S.shop=S.shop||{w:1,it:{},got:{},ex:[]};
+const eur=x=>x.toLocaleString("it-IT",{style:"currency",currency:"EUR"});
+function shopNeed(){const x=PX(),N={},W=shop().w||1;if(!x)return N;for(let w=0;w<7;w++){const gi=x.grp.findIndex(G=>G.days.includes(w));if(gi<0)continue;
+ x.grp[gi].meals.forEach(M=>pSel(gi,M.k).forEach(o=>pIng(o).forEach(([k,g])=>N[k]=(N[k]||0)+g*W)))}return N}
+function shopQty(k,g){const F=PX().food[k]||{},q=g>=1000?String(Math.round(g/100)/10).replace(".",",")+" kg":Math.round(g)+" g";return F.u?q+" · "+Math.ceil(g/F.u)+" "+F.ul:q}
+function shopCost(k,g){const I=shop().it[k];if(!I||!(+I.pr))return null;return I.pk>0?Math.ceil(g/I.pk)*I.pr:I.pr*g/1000}
+function vSpesa(){const x=PX(),s=shop();
+ if(!x)return `<button class="mini" onclick="go('diet')" style="margin-bottom:10px"><i class="ti ti-chevron-left"></i>Dieta</button><h1>Lista della spesa</h1><p class="sub">Si crea dal piano della nutrizionista: importalo prima da Profilo › Ripristina una copia.</p>`;
+ const N=shopNeed(),keys=Object.keys(N).filter(k=>N[k]>0&&x.food[k]);let tot=0,left=0,miss=0;
+ keys.forEach(k=>{const c=shopCost(k,N[k]);if(c==null)miss++;else{tot+=c;if(!s.got[k])left+=c}});(s.ex||[]).forEach(e=>{if(+e.pr){tot+=+e.pr;if(!e.got)left+=+e.pr}});
+ const row=k=>{const F=x.food[k],I=s.it[k]||{},c=shopCost(k,N[k]),g=s.got[k];
+  return `<div class="sh${g?" got":""}"><button class="shc" onclick="shopGot('${k}')" aria-label="${g?"Togli la spunta a":"Spunta"} ${esc(F.n)}"><i class="ti ti-${g?"check":""}"></i></button><button class="shm" onclick="shopEdit('${k}')"><b>${esc(I.n||F.n)}</b><small>${shopQty(k,N[k])}${I.bc?' · <i class="ti ti-barcode"></i>':""}</small></button><button class="shp${c==null?" no":""}" onclick="shopEdit('${k}')">${c==null?"Prezzo":eur(c)}</button></div>`};
+ return `<button class="mini" onclick="go('diet')" style="margin-bottom:10px"><i class="ti ti-chevron-left" style="margin:0 2px 0 0"></i>Dieta</button>
+ <h1>Lista della spesa</h1><p class="sub">Dal piano della nutrizionista, con le scelte che hai segnato nei pasti.</p>
+ <div class="seg" style="margin-bottom:12px">${[1,2,3,4].map(w=>`<button type="button" class="${(s.w||1)==w?"":"g"}" onclick="shop().w=${w};save();render()">${w} ${w==1?"settimana":"settimane"}</button>`).join("")}</div>
+ <div class="card shtot"><div><small>Totale stimato</small><b>${eur(tot)}</b></div><div><small>Ancora da comprare</small><b style="color:var(--kc)">${eur(left)}</b></div></div>
+ ${miss?`<p class="mut" style="margin:-4px 4px 12px">Mancano i prezzi di ${miss} ${miss==1?"prodotto":"prodotti"}: tocca «Prezzo» per aggiungerli, il totale si aggiorna da solo.</p>`:""}
+ <div class="row" style="margin-bottom:12px;flex-wrap:nowrap"><button onclick="shopScan()"><i class="ti ti-barcode"></i>Scansiona un prodotto</button><button class="g" style="flex:0 0 auto" onclick="shopReset()" aria-label="Togli tutte le spunte"><i class="ti ti-refresh" style="margin:0"></i></button></div>
+ ${SCAT.map(([c,lab,ic])=>{const K=keys.filter(k=>x.food[k].cat==c).sort((a,b)=>(s.got[a]?1:0)-(s.got[b]?1:0)||x.food[a].n.localeCompare(x.food[b].n));if(!K.length)return"";
+  return `<div class="card shl"><h2><i class="ti ti-${ic}" style="color:var(--kc);margin-right:6px"></i>${lab}</h2>${K.map(row).join("")}</div>`}).join("")}
+ <div class="card shl"><h2><i class="ti ti-plus" style="color:var(--kc);margin-right:6px"></i>Altro</h2>${(s.ex||[]).map(e=>`<div class="sh${e.got?" got":""}"><button class="shc" onclick="shopExGot('${e.id}')" aria-label="Spunta ${esc(e.n)}"><i class="ti ti-${e.got?"check":""}"></i></button><span class="shm"><b>${esc(e.n)}</b></span><span class="shp${+e.pr?"":" no"}">${+e.pr?eur(+e.pr):"–"}</span><button class="x" onclick="shopExDel('${e.id}')" aria-label="Togli ${esc(e.n)}"><i class="ti ti-x" style="margin:0"></i></button></div>`).join("")}
+  <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="shxn" placeholder="Es. detersivo"><input id="shxp" type="number" step="0.01" inputmode="decimal" placeholder="€" style="flex:0 0 80px"><button style="flex:0 0 auto;min-width:0" onclick="shopExAdd()" aria-label="Aggiungi"><i class="ti ti-plus" style="margin:0"></i></button></div></div>
+ <p class="mut" style="margin:4px 4px 0">Le quantità sono crude e senza scarti. Prezzi e codici restano salvati per le prossime spese.</p>`}
+function shopGot(k){const s=shop();s.got[k]?delete s.got[k]:s.got[k]=1;save();render()}
+function shopReset(){if(confirm("Togliere tutte le spunte e iniziare una nuova spesa? Prezzi e codici restano.")){const s=shop();s.got={};(s.ex||[]).forEach(e=>e.got=0);save();render()}}
+function shopExAdd(){const n0=v("shxn");if(!n0)return;const s=shop();s.ex=s.ex||[];s.ex.push({id:uid(),n:n0,pr:n("shxp")||0,got:0});save();render()}
+function shopExGot(id){const e=shop().ex.find(x=>x.id==id);e.got=e.got?0:1;save();render()}
+function shopExDel(id){const s=shop();s.ex=s.ex.filter(x=>x.id!=id);save();render()}
+async function offInfo(bc){try{const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${bc}.json?fields=product_name,product_name_it,brands,product_quantity,quantity`),j=await r.json();if(j.status!=1)return null;const P=j.product;
+ return {n:((P.product_name_it||P.product_name||"").trim()+(P.brands?" · "+P.brands.split(",")[0].trim():"")).trim(),g:+P.product_quantity||0,q:P.quantity||""}}catch(e){return null}}
+async function offPrice(bc){try{const r=await fetch(`https://prices.openfoodfacts.org/api/v1/prices?product_code=${bc}&order_by=-date&size=20`),j=await r.json();
+ const P=(j.items||[]).filter(p=>p.currency=="EUR"&&+p.price>0);if(!P.length)return null;const v2=P.map(p=>+p.price).sort((a,b)=>a-b);return {pr:v2[Math.floor(v2.length/2)],n:P.length,d:P[0].date}}catch(e){return null}}
+function shopEdit(k,msg){const x=PX(),F=x.food[k],I=shop().it[k]||{},g=shopNeed()[k]||0,B=$("inbox");B.style.display="block";
+ B.innerHTML=`<main><div class="row" style="flex-wrap:nowrap;margin-bottom:12px"><h1 style="flex:1;font-size:26px">${esc(F.n)}</h1><button class="g" style="flex:0" onclick="ibClose();render()">Chiudi</button></div>
+ <div class="card"><div class="mut">Ti serve: <b style="color:var(--ink)">${shopQty(k,g)}</b> per ${shop().w||1} ${(shop().w||1)==1?"settimana":"settimane"}</div>
+ ${msg?`<div class="tip" style="margin-top:10px">${msg}</div>`:""}
+ <label for="shn" style="margin-top:12px">Prodotto che compri (facoltativo)</label><input id="shn" value="${esc(I.n||"")}" placeholder="${esc(F.n)}">
+ <div class="row" style="margin-top:8px"><div><label for="shpr">Prezzo (€)</label><input id="shpr" type="number" step="0.01" inputmode="decimal" value="${I.pr||""}" placeholder="2,49"></div><div><label for="shpk">Confezione (g)</label><input id="shpk" type="number" inputmode="numeric" value="${I.pk||""}" placeholder="vuoto = al kg"></div></div>
+ <p class="mut" style="margin:6px 0 0">Scrivi il prezzo della confezione e quanti grammi contiene. Per frutta, verdura, carne e pesce sfusi lascia vuota la confezione: il prezzo vale al kg.</p>
+ <div class="row" style="margin-top:12px"><button class="g" onclick="shopScanFor('${k}')"><i class="ti ti-barcode"></i>${I.bc?"Codice "+esc(I.bc):"Scansiona il codice"}</button></div>
+ <div id="shop-op" class="mut" style="margin-top:8px"></div>
+ <button style="width:100%;margin-top:12px" onclick="shopSave('${k}')">Salva</button></div></main>`;
+ if(I.bc)offPrice(I.bc).then(p=>{if(p&&$("shop-op"))$("shop-op").innerHTML=`Prezzo visto da altri su Open Prices: <b>${eur(p.pr)}</b> (${p.n} ${p.n==1?"segnalazione":"segnalazioni"}, ultima ${fd(p.d)}). <button class="lnk" onclick="$('shpr').value=${p.pr}">Usa</button>`})}
+function shopSave(k){const s=shop(),I=s.it[k]||{};s.it[k]={...I,n:v("shn"),pr:n("shpr")||0,pk:n("shpk")||0};save();ibClose();render();toast("Prezzo salvato")}
+let scanFor=null;
+function shopScanFor(k){const keep={n:v("shn"),pr:n("shpr"),pk:n("shpk")};scanFor=async bc=>{const s=shop(),I=s.it[k]||{};s.it[k]={...I,...keep,bc};const o=await offInfo(bc);
+ if(o){if(!s.it[k].pk&&o.g)s.it[k].pk=o.g;if(!s.it[k].n&&o.n)s.it[k].n=o.n}const p=await offPrice(bc);if(p&&!s.it[k].pr)s.it[k].pr=p.pr;save();
+ shopEdit(k,o?`Collegato a <b>${esc(o.n||bc)}</b>${o.q?" ("+esc(o.q)+")":""}.${p?" Prezzo preso da Open Prices: controllalo.":""}`:`Codice ${esc(bc)} salvato. Il prodotto non è su Open Food Facts: scrivi tu prezzo e confezione.`)};scanOpen()}
+function shopScan(){scanFor=async bc=>{const s=shop(),k=Object.keys(s.it).find(k=>s.it[k].bc==bc);
+ if(k){s.got[k]=1;save();render();toast("Spuntato: "+(s.it[k].n||PX().food[k].n));return}
+ const o=await offInfo(bc),N=shopNeed(),B=$("inbox");B.style.display="block";
+ B.innerHTML=`<main><div class="row" style="flex-wrap:nowrap;margin-bottom:12px"><h1 style="flex:1;font-size:26px">A cosa corrisponde?</h1><button class="g" style="flex:0" onclick="ibClose();render()">Chiudi</button></div>
+ <div class="card"><p style="margin-top:0">${o&&o.n?`<b>${esc(o.n)}</b>${o.q?" · "+esc(o.q):""}`:"Codice "+esc(bc)}</p><p class="mut">Scegli il prodotto della lista: lo collego a questo codice, così la prossima volta lo spunto da solo.</p>
+ ${Object.keys(N).filter(k=>N[k]>0).sort((a,b)=>PX().food[a].n.localeCompare(PX().food[b].n)).map(k=>`<button class="ln" onclick="shopLink('${k}','${esc(bc)}',${o&&o.g||0},'${esc((o&&o.n||"").replace(/'/g,""))}')"><span>${esc(PX().food[k].n)}</span><i class="ti ti-chevron-right" style="color:var(--mut)"></i></button>`).join("")}</div></main>`};scanOpen()}
+async function shopLink(k,bc,g,nm){const s=shop(),I=s.it[k]||{};s.it[k]={...I,bc,pk:I.pk||g||0,n:I.n||nm||""};s.got[k]=1;const p=await offPrice(bc);if(p&&!s.it[k].pr)s.it[k].pr=p.pr;save();shopEdit(k,"Collegato e spuntato."+(p?" Prezzo preso da Open Prices: controllalo.":""))}
+
 let ibMeal=null;
 function planEat(k){const T=planToday();ibOpen();ibMeal=k=="merenda"?"spuntino":k=="dopo cena"?"cena":k;$("ibt").value=T[k].join(", ");ibRun()}
 /* Ripeti: i pasti di ieri e quelli frequenti, da riaggiungere con un tocco */
@@ -573,6 +673,7 @@ async function scanPhoto(el){const f=el.files[0];if(!f)return;$("scst").textCont
  catch(e){$("scst").textContent="Non trovo un codice nella foto: avvicinati e riprova."}}
 function scanType(){const c=prompt("Scrivi il numero sotto il codice a barre:");if(c&&c.trim()){stopCam();scanGot(c.trim())}}
 async function scanGot(code){scanClose();const bc=(code.match(/^\d{8,14}$/)||[])[0]||(code.match(/(?:openfoodfacts\.org\/product\/|\/01\/)(\d{8,14})/)||[])[1];
+ if(scanFor){const f=scanFor;scanFor=null;if(bc)f(bc);else toast("Questo non è un codice a barre di un prodotto");return}
  if(!bc){prodSheet({raw:code});return}S.prod=S.prod||{};if(S.prod[bc]){prodSheet({bc,p:S.prod[bc]});return}
  prodSheet({bc,loading:1});
  try{const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${bc}.json?fields=product_name,product_name_it,brands,nutriments,serving_quantity`),j=await r.json();
@@ -1108,7 +1209,7 @@ function render(){const y=window.scrollY;
  if(sb&&(!me||needPw)){$("nav").style.display="none";$("fab").style.display="none";$("app").innerHTML=!authReady?'<p class="mut" style="text-align:center;margin-top:30vh">Caricamento…</p>':me?vSetPw():vLogin();return}
  $("nav").style.display="";$("fab").style.display="";
  const na=alertsN();$("nav").innerHTML=TABS.map(t=>`<button class="${tab==t[0]?"on":""}" onclick="go('${t[0]}')" aria-label="${t[2]}${t[0]=="doc"&&na?`, ${na} avvisi`:""}"><span><i class="ti ti-${t[1]}" aria-hidden="true"></i></span>${t[2]}${t[0]=="doc"&&na?`<i class="dot">${na}</i>`:""}</button>`).join("");
- if(tab=="prof")profRead();$("app").innerHTML={oggi:vOggi,gym:vGym,diet:vDiet,ag:vAg,prog:vProg,doc:vDoc,prof:vProf}[tab]();paintCal();window.scrollTo(0,y);if(!sb||me)medalCheck()}
+ if(tab=="prof")profRead();$("app").innerHTML={oggi:vOggi,gym:vGym,diet:vDiet,ag:vAg,prog:vProg,doc:vDoc,prof:vProf,spesa:vSpesa}[tab]();paintCal();window.scrollTo(0,y);if(!sb||me)medalCheck()}
 function go(t){if(tab=="prof"&&t!="prof")profRead();if(t=="gym")exo=null;tab=t;render();window.scrollTo(0,0)}
 healthIn();try{WO=JSON.parse(localStorage.getItem(KWO));if(WO&&WO.d!=day())WO=null}catch(e){WO=null}
 startSync();render();paintTheme();lockShow();
